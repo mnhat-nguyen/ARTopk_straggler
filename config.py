@@ -30,7 +30,7 @@ class ARTopkConfig:
     data_root:   str = field(default_factory=lambda: _env('DATA_ROOT',  '/app/data_cache'))
 
     # ── Training ──────────────────────────────────────────────────────────────
-    epochs:       int   = field(default_factory=lambda: _env('EPOCHS',       100))
+    epochs:       int   = field(default_factory=lambda: _env('EPOCHS',       50))
     batch_size:   int   = field(default_factory=lambda: _env('BATCH_SIZE',   256))
     test_batch:   int   = field(default_factory=lambda: _env('TEST_BATCH',   256))
     lr:           float = field(default_factory=lambda: _env('LR',           0.05))
