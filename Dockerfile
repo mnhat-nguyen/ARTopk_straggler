@@ -18,13 +18,6 @@ FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        iproute2 \
-        net-tools \
-        iputils-ping \
-        procps \
-    && rm -rf /var/lib/apt/lists/*
-
 RUN pip install --no-cache-dir torchvision numpy
 
 COPY straggler_injector.py config.py train_artopk.py ./
