@@ -6,17 +6,11 @@
 #   NODE_RANK    -- this node's rank (0-3)
 #   MASTER_ADDR  -- IP of world rank 0
 #
-# Optional:
+# Optional (pass via docker run -e to override config.py defaults):
 #   MASTER_PORT          (default: 20015)
 #   MODE                 straggler | baseline  (default: straggler)
 #   NCCL_SOCKET_IFNAME   (default: enp8s0)
-#   NCCL_IB_DISABLE      (default: 1)
-#   MODEL                (default: resnet101)
-#   DATASET              (default: cifar10)
-#   EPOCHS               (default: 100)
-#   BATCH_SIZE           (default: 256)
-#   LR                   (default: 0.05)
-#   TC_INTERFACE         (default: enp8s0)
+#   MODEL, DATASET, EPOCHS, BATCH_SIZE, LR, etc. — see config.py for defaults
 # =============================================================================
 set -euo pipefail
 
@@ -29,42 +23,33 @@ export NPROC_PER_NODE=1
 export WORLD_SIZE=$((NNODES * NPROC_PER_NODE))
 MODE="${MODE:-straggler}"
 
+# ── NCCL settings ─────────────────────────────────────────────────────────────
 export NCCL_SOCKET_IFNAME="${NCCL_SOCKET_IFNAME:-enp8s0}"
 export NCCL_IB_DISABLE="${NCCL_IB_DISABLE:-1}"
 export NCCL_P2P_DISABLE="${NCCL_P2P_DISABLE:-0}"
 export NCCL_TIMEOUT="${NCCL_TIMEOUT:-7200}"
 
-export MODEL="${MODEL:-resnet101}"
-export DATASET="${DATASET:-cifar10}"
-export DATA_ROOT="${DATA_ROOT:-/app/data_cache}"
-export EPOCHS="${EPOCHS:-100}"
-export BATCH_SIZE="${BATCH_SIZE:-256}"
-export LR="${LR:-0.05}"
-export TC_INTERFACE="${TC_INTERFACE:-enp8s0}"
+# ── Results dir (mode-specific, not in config.py) ────────────────────────────
 export RESULTS_DIR="/app/results/${MODE}"
-export LOG_INTERVAL="${LOG_INTERVAL:-20}"
+export DATA_ROOT="${DATA_ROOT:-/app/data_cache}"
 
+# ── Straggler injection (only set if not already in environment) ──────────────
 if [ "${MODE}" = "straggler" ]; then
     export INJECT_TC="${INJECT_TC:-1}"
     export INJECT_SLEEP="${INJECT_SLEEP:-0}"
-    export SLEEP_TARGET_RANK="${SLEEP_TARGET_RANK:-0}"
-    export SLEEP_PROB_ON="${SLEEP_PROB_ON:-0.30}"
-    export SLEEP_PROB_OFF="${SLEEP_PROB_OFF:-0.20}"
-    export SLEEP_CHECK_INTERVAL="${SLEEP_CHECK_INTERVAL:-10}"
-    export SLEEP_START_AFTER="${SLEEP_START_AFTER:-15}"
-    export TC_BANDWIDTH_MAX="${TC_BANDWIDTH_MAX:-1000mbit}"
 else
     export INJECT_TC=0
     export INJECT_SLEEP=0
 fi
+
+# All other training params (EPOCHS, BATCH_SIZE, LR, MODEL, etc.) are read
+# directly from config.py defaults — do not override them here.
 
 echo "============================================================"
 echo " NODE_RANK   : ${NODE_RANK}"
 echo " MASTER_ADDR : ${MASTER_ADDR}:${MASTER_PORT}"
 echo " WORLD_SIZE  : ${WORLD_SIZE}"
 echo " MODE        : ${MODE}"
-echo " MODEL       : ${MODEL}  DATASET=${DATASET}  EPOCHS=${EPOCHS}"
-echo " NIC         : ${NCCL_SOCKET_IFNAME}"
 echo " RESULTS_DIR : ${RESULTS_DIR}"
 echo "============================================================"
 
