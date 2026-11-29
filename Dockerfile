@@ -18,7 +18,7 @@ FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
 
 WORKDIR /app
 
-RUN pip install --no-cache-dir torchvision numpy
+RUN pip install --no-cache-dir torchvision numpy prettytable
 
 COPY straggler_injector.py config.py train_artopk.py ./
 COPY flexible_compression/ flexible_compression/
