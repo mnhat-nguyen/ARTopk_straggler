@@ -163,6 +163,12 @@ def main():
     is_target = (config.sleep_target_rank == -1
                  or rank == config.sleep_target_rank)
     if (config.inject_tc or config.inject_sleep) and is_target:
+        import shutil
+        tc_available = shutil.which('tc') is not None
+        use_tc = config.inject_tc and tc_available
+        if config.inject_tc and not tc_available:
+            print("[straggler] WARNING: tc not found, falling back to sleep mode", flush=True)
+
         effective_seed = (
             config.sleep_seed + rank
             if config.sleep_target_rank == -1
@@ -175,13 +181,13 @@ def main():
             start_after=config.sleep_start_after,
             duration_ratio=config.sleep_duration_ratio,
             seed=effective_seed,
-            inject_tc=config.inject_tc,
+            inject_tc=use_tc,
             iface=config.tc_interface,
             throttle_dst_ip=config.throttle_dst_ip,
             bandwidth_max=config.tc_bandwidth_max,
             bandwidth_ratios=config.tc_bandwidth_ratios,
         )
-        mode = "tc bandwidth control" if config.inject_tc else "sleep injection"
+        mode = "tc bandwidth control" if use_tc else "sleep injection"
         print(f"[straggler] {mode} ENABLED on rank {rank} -- "
               f"prob_on={config.sleep_prob_on} prob_off={config.sleep_prob_off}",
               flush=True)
