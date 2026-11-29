@@ -5,7 +5,11 @@ import flexible_compression.miscellaneous.helper as helper
 
 
 def get_model(model_name, determinism, args):
-    if model_name == 'resnet50':
+    if model_name == 'resnet101':
+        model_obj = ResNet101Object(lr=args.lr, momentum=args.momentum, weight_decay=args.weight_decay, seed=args.seed,
+                                    gamma=args.gamma, determinism=determinism)
+
+    elif model_name == 'resnet50':
         model_obj = ResNet50Object(lr=args.lr, momentum=args.momentum, weight_decay=args.weight_decay, seed=args.seed,
                                    gamma=args.gamma, determinism=determinism)
 
@@ -49,6 +53,24 @@ class ResNet18Object(object):
 
     def get_lrscheduler(self):
         return self.lr_scheduler
+
+
+class ResNet101Object(object):
+    def __init__(self, lr, momentum, weight_decay, seed, gamma, determinism):
+        helper.set_seed(seed, determinism)
+        self.loss = nn.CrossEntropyLoss()
+        self.model = models.resnet101(weights=None, num_classes=10)
+        # CIFAR stem: replace 7×7 stride-2 conv with 3×3 stride-1, remove maxpool
+        self.model.conv1   = nn.Conv2d(3, 64, kernel_size=3, stride=1, padding=1, bias=False)
+        self.model.maxpool = nn.Identity()
+        self.optim = optim.SGD(self.model.parameters(), lr=lr, momentum=momentum, weight_decay=weight_decay)
+        milestones = [100, 150, 200]
+        self.lr_scheduler = optim.lr_scheduler.MultiStepLR(self.optim, milestones=milestones, gamma=gamma)
+
+    def get_model(self): return self.model
+    def get_optim(self): return self.optim
+    def get_loss(self): return self.loss
+    def get_lrscheduler(self): return self.lr_scheduler
 
 
 class ResNet50Object(object):
