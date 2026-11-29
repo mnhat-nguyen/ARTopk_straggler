@@ -260,7 +260,7 @@ def main():
                   f"total_train_time={cumulative_train_s:.1f}s  "
                   f"P50={p50:.1f}ms P95={p95:.1f}ms P99={p99:.1f}ms",
                   flush=True)
-            with open(os.path.join(config.results_dir, 'metrics.json'), 'w') as f:
+            with open(os.path.join(config.results_dir, 'artopk_metrics.json'), 'w') as f:
                 json.dump(metrics, f, indent=2)
 
     if world_size > 1:
