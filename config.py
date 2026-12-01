@@ -57,7 +57,7 @@ class ARTopkConfig:
     tc_interface:        str   = field(default_factory=lambda: _env('TC_INTERFACE',     'enp8s0'))
     throttle_dst_ip:     str   = field(default_factory=lambda: _env('THROTTLE_DST_IP', ''))
     tc_bandwidth_max:    str   = field(default_factory=lambda: _env('TC_BANDWIDTH_MAX', '1000mbit'))
-    tc_bandwidth_ratios: tuple = (0.2, 0.32)
+    tc_bandwidth_ratios: tuple = (0.2, 0.03)
 
     # ── Logging / Results ─────────────────────────────────────────────────────
     log_interval: int = field(default_factory=lambda: _env('LOG_INTERVAL', 20))
