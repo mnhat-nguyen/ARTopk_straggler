@@ -48,8 +48,8 @@ class ARTopkConfig:
     sleep_target_rank:    int   = field(default_factory=lambda: _env('SLEEP_TARGET_RANK',    0))
     sleep_prob_on:        float = field(default_factory=lambda: _env('SLEEP_PROB_ON',        0.30))
     sleep_prob_off:       float = field(default_factory=lambda: _env('SLEEP_PROB_OFF',       0.20))
-    sleep_check_interval: int   = field(default_factory=lambda: _env('SLEEP_CHECK_INTERVAL', 10))
-    sleep_start_after:    int   = field(default_factory=lambda: _env('SLEEP_START_AFTER',    15))
+    sleep_check_interval: int   = field(default_factory=lambda: _env('SLEEP_CHECK_INTERVAL', 1))
+    sleep_start_after:    int   = field(default_factory=lambda: _env('SLEEP_START_AFTER',    5))
     sleep_duration_ratio: float = field(default_factory=lambda: _env('SLEEP_DURATION_RATIO', 0.5))
     sleep_seed:           int   = field(default_factory=lambda: _env('SLEEP_SEED',           42))
 
@@ -57,7 +57,7 @@ class ARTopkConfig:
     tc_interface:        str   = field(default_factory=lambda: _env('TC_INTERFACE',     'enp8s0'))
     throttle_dst_ip:     str   = field(default_factory=lambda: _env('THROTTLE_DST_IP', ''))
     tc_bandwidth_max:    str   = field(default_factory=lambda: _env('TC_BANDWIDTH_MAX', '1000mbit'))
-    tc_bandwidth_ratios: tuple = (0.21, 0.032)
+    tc_bandwidth_ratios: tuple = (0.2, 0.32)
 
     # ── Logging / Results ─────────────────────────────────────────────────────
     log_interval: int = field(default_factory=lambda: _env('LOG_INTERVAL', 20))
